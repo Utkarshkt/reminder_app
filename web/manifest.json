@@ -1,6 +1,6 @@
 {
-    "name": "remainder_app",
-    "short_name": "remainder_app",
+    "name": "reminder_app",
+    "short_name": "reminder_app",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

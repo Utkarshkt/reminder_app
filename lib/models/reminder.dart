@@ -1,19 +1,15 @@
 class Reminder {
+  final String id;
   final String title;
+  final String description;
   final DateTime dateTime;
-  final bool isDone;
+  final String priority;
 
   Reminder({
+    required this.id,
     required this.title,
+    required this.description,
     required this.dateTime,
-    this.isDone = false,
+    required this.priority,
   });
-
-  Reminder copyWith({String? title, DateTime? dateTime, bool? isDone}) {
-    return Reminder(
-      title: title ?? this.title,
-      dateTime: dateTime ?? this.dateTime,
-      isDone: isDone ?? this.isDone,
-    );
-  }
 }

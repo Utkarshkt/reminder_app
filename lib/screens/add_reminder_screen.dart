@@ -1,13 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../bloc/reminder_bloc.dart';
 import '../bloc/reminder_event.dart';
 import '../models/reminder.dart';
 
 class AddReminderScreen extends StatefulWidget {
-  const AddReminderScreen({super.key});
+  final Reminder? reminder; //
+
+  const AddReminderScreen({super.key, this.reminder});
 
   @override
   State<AddReminderScreen> createState() => _AddReminderScreenState();
@@ -22,18 +23,26 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
   final priorities = ['Low', 'Medium', 'High'];
 
   void _saveReminder() {
-    if (titleController.text.trim().isEmpty) return;
-
-    final reminder = Reminder(
-      title: titleController.text.trim(),
-      description: descriptionController.text.trim(),
+    final newReminder = Reminder(
+      id: widget.reminder?.id ?? UniqueKey().toString(), // 🆔 Preserve or create ID
+      title: titleController.text,
+      description: descriptionController.text,
       dateTime: selectedDateTime,
-      priority: priorities[priorityIndex],
+      priority: ['Low', 'Medium', 'High'][priorityIndex],
     );
 
-    context.read<ReminderBloc>().add(AddReminder(reminder));
+    if (widget.reminder != null) {
+      // ✏️ Editing existing reminder
+      context.read<ReminderBloc>().add(UpdateReminder(newReminder));
+    } else {
+      // ➕ Adding new reminder
+      context.read<ReminderBloc>().add(AddReminder(newReminder));
+    }
+
     Navigator.pop(context);
   }
+
+
 
   Widget _buildPrioritySelector() {
     return Row(
@@ -105,24 +114,61 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
               ),
             ),
 
-            // Time Picker
-            SizedBox(
-              height: 150,
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.time,
-                initialDateTime: selectedDateTime,
-                use24hFormat: true,
-                onDateTimeChanged: (date) =>
-                    setState(() => selectedDateTime = date),
-              ),
-            ),
-
-            // Date Picker (single line)
+            // Time and Date Picker
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                dateStr,
-                style: const TextStyle(color: Colors.white, fontSize: 18),
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ElevatedButton(
+                    onPressed: () async {
+                      final pickedDate = await showDatePicker(
+                        context: context,
+                        initialDate: selectedDateTime,
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime(2100),
+                        builder: (context, child) {
+                          return Theme(data: ThemeData.dark(), child: child!);
+                        },
+                      );
+                      if (pickedDate != null) {
+                        setState(() {
+                          selectedDateTime = DateTime(
+                            pickedDate.year,
+                            pickedDate.month,
+                            pickedDate.day,
+                            selectedDateTime.hour,
+                            selectedDateTime.minute,
+                          );
+                        });
+                      }
+                    },
+                    child: const Text("Select Date"),
+                  ),
+                  ElevatedButton(
+                    onPressed: () async {
+                      final pickedTime = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                        builder: (context, child) {
+                          return Theme(data: ThemeData.dark(), child: child!);
+                        },
+                      );
+                      if (pickedTime != null) {
+                        setState(() {
+                          selectedDateTime = DateTime(
+                            selectedDateTime.year,
+                            selectedDateTime.month,
+                            selectedDateTime.day,
+                            pickedTime.hour,
+                            pickedTime.minute,
+                          );
+                        });
+                      }
+                    },
+                    child: const Text("Select Time"),
+                  ),
+                ],
               ),
             ),
 
